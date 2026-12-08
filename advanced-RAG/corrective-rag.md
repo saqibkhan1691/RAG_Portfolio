@@ -50,11 +50,11 @@ Corrective Retrieval-Augmented Generation (CRAG) is a recent technique in NLP th
 
 ### Part-1 Knowledge Refinement:
 
-- Decompose: Splits the retrieved documents (d_1, d_2) into smaller, fine-grained knowledge strips ($strip_1, strip_2, ... , strip_k).
+- Decompose: Splits the retrieved documents ($d_1, d_2$) into smaller, fine-grained knowledge strips ($strip_1, strip_2, ... , strip_k$).
 
 - Filter: Evaluates each strip to remove irrelevant or noisy parts, keeping only the useful strips.
 
-- Recompose: Combines the selected relevant strips back together into clean internal knowledge (k_in) for answer generation.
+- Recompose: Combines the selected relevant strips back together into clean internal knowledge $k_{in} for answer generation.
 
 
 ### Part-2 Knowledge Searching:
@@ -63,38 +63,38 @@ Corrective Retrieval-Augmented Generation (CRAG) is a recent technique in NLP th
 
 - Web Search: Fetches external information from the web using a search tool (e.g., Google/Tavily) using the rewritten queries to retrieve relevant external web pages or snippets.
 
-- Select: Extracts and filters the most relevant external knowledge (k_ex) from the retrieved web results (using the same Decompose-Filter-Recompose pipeline) for final answer generation.
+- Select: Extracts and filters the most relevant external knowledge $k_{ex} from the retrieved web results (using the same Decompose-Filter-Recompose pipeline) for final answer generation.
 
 
 
 ## CRAG Working (For 2 Retrieved Documents d_1, d_2):
 
-
 1. Retrieval & Relevance Scoring:
 - The retriever fetches 2 documents ($d_1, d_2$) for the user query ($q$).
-- Both documents are passed along with the query to an **Evaluator LLM**, which assigns each document a relevance score between **0.0 and 1.0** ($s_1$ for $d_1$, $s_2$ for $d_2$):
-* **High Score (e.g., 0.9):** Highly relevant document.
-* **Medium Score (e.g., 0.5):** Partially relevant document.
-* **Low Score (e.g., 0.1):** Very low relevance / irrelevant document.
+- Both documents are passed along with the query to an Evaluator LLM, which assigns each document a relevance score between 0.0 and 1.0 ($s_1$ for $d_1$, $s_2$ for $d_2$):
+* High Score (e.g., 0.9): Highly relevant document.
+* Medium Score (e.g., 0.5): Partially relevant document.
+* Low Score (e.g., 0.1): Very low relevance / irrelevant document.
 
 
 
-2. **Threshold Comparison & Stage Decision:**
-- Two thresholds are defined: **Upper Threshold ($T_{upper}$)** and **Lower Threshold ($T_{lower}$)**.
+2. Threshold Comparison & Stage Decision:
+- Two thresholds are defined: Upper Threshold ($T_{upper}$) and Lower Threshold ($T_{lower}$).
 - By evaluating the document scores ($s_1, s_2$) against these thresholds, the system decides one of three stages:
 
-* **Correct (`max(s_1, s_2) >= T_upper`):** At least one document is highly relevant.
-* *Action:* The irrelevant document is dropped, and **Part-1 (Knowledge Refinement)** runs only on the relevant document to produce internal knowledge ($k_{in}$).
-
-* **Incorrect (`max(s_1, s_2) < T_lower`):** Both documents are irrelevant.
-* *Action:* Both $d_1$ and $d_2$ are discarded, and only **Part-2 (Knowledge Searching)** runs to retrieve external knowledge ($k_{ex}$) from the web.
+* Correct (`max(s_1, s_2) >= T_upper`): At least one document is highly relevant.
+* *Action:* The irrelevant document is dropped, and Part-1 (Knowledge Refinement) runs only on the relevant document to produce internal knowledge ($k_{in}$).
 
 
-* **Ambiguous (`T_lower <= max(s_1, s_2) < T_upper`):** The documents are partially relevant and cannot be fully trusted alone.
-* *Action:* Both **Part-1 (Knowledge Refinement)** and **Part-2 (Knowledge Searching)** run to extract internal knowledge ($k_{in}$) and external knowledge ($k_{ex}$).
+* Incorrect (`max(s_1, s_2) < T_lower`): Both documents are irrelevant.
+* *Action:* Both $d_1$ and $d_2$ are discarded, and only Part-2 (Knowledge Searching) runs to retrieve external knowledge ($k_{ex}$) from the web.
+
+
+* Ambiguous (`T_lower <= max(s_1, s_2) < T_upper`): The documents are partially relevant and cannot be fully trusted alone.
+* *Action:* Both Part-1 (Knowledge Refinement) and Part-2 (Knowledge Searching) run to extract internal knowledge ($k_{in}$) and external knowledge ($k_{ex}$).
 
 
 
 3. Answer Generation:
 
-- The selected knowledge ($k_{in}$, $k_{ex}$, or $k_{in} + k_{ex}$) is passed to the **Generator LLM** to produce the final grounded response.
+- The selected knowledge ($k_{in}$, $k_{ex}$, or $k_{in} + k_{ex}$) is passed to the Generator LLM to produce the final grounded response.
